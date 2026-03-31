@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="question-card">
+        <p class="question">你喜欢我吗？</p>
+        <div class="button-row">
+            <button id="noBtn">不喜欢</button>
+            <button id="yesBtn">喜欢</button>
+        </div>
+        <div id="feedback" class="feedback"></div>
+    </div>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #f9c6d0, #f7f0b7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .question-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 18px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+            padding: 28px;
+            text-align: center;
+            width: min(420px, 90vw);
+        }
+        .question {
+            font-size: 1.6rem;
+            margin: 0 0 20px;
+            color: #333;
+        }
+        .button-row {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        button {
+            border: none;
+            border-radius: 999px;
+            padding: 12px 26px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            min-width: 120px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+        #noBtn {
+            background: #f0f0f0;
+            color: #333;
+        }
+        #yesBtn {
+            background: #ff6b9a;
+            color: #fff;
+        }
+        .feedback {
+            margin-top: 22px;
+            min-height: 32px;
+            color: #444;
+            font-size: 1.1rem;
+        }
+    </style>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const feedback = document.getElementById('feedback');
+        const questionText = document.querySelector('.question');
+
+        const noMessages = [
+            '😭 真的不喜欢吗？再想想，继续问我吧...',
+            '😢 你又点了不喜欢，难过了呢。再试一次吧。',
+            '😔 这是第 3 次了，你真的还不喜欢我吗？',
+            '😟 我会继续努力让你喜欢我。再来一次？'
+        ];
+        let noCount = 0;
+
+        noBtn.addEventListener('click', () => {
+            feedback.textContent = noMessages[Math.min(noCount, noMessages.length - 1)];
+            questionText.textContent = '你喜欢我吗？';
+            noCount += 1;
+        });
+
+        yesBtn.addEventListener('click', () => {
+            feedback.textContent = '😊 太好了，你选择了喜欢！';
+            questionText.textContent = '我最喜欢你啦～';
+            noBtn.disabled = true;
+            yesBtn.disabled = true;
+            noBtn.style.cursor = 'not-allowed';
+            yesBtn.style.cursor = 'not-allowed';
+            noBtn.style.opacity = '0.6';
+            yesBtn.style.opacity = '0.6';
+            setTimeout(() => {
+                startFireworks();
+            }, 3000);
+        });
+
+        function startFireworks() {
+            const canvas = document.createElement('canvas');
+            canvas.id = 'fireworksCanvas';
+            document.body.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+            const particles = [];
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            canvas.style.position = 'fixed';
+            canvas.style.left = '0';
+            canvas.style.top = '0';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.style.pointerEvents = 'none';
+            canvas.style.zIndex = '9999';
+
+            function createFirework() {
+                const x = Math.random() * width;
+                const y = Math.random() * height * 0.5;
+                const hue = Math.floor(Math.random() * 360);
+                for (let i = 0; i < 40; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 2 + Math.random() * 4;
+                    particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        hue,
+                        size: 2 + Math.random() * 2
+                    });
+                }
+            }
+
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+                ctx.fillRect(0, 0, width, height);
+                particles.forEach((p, index) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.03;
+                    p.alpha -= 0.01;
+                    if (p.alpha <= 0) {
+                        particles.splice(index, 1);
+                        return;
+                    }
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = `hsl(${p.hue}, 100%, 70%)`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+            }
+
+            function loop() {
+                if (particles.length < 100) {
+                    createFirework();
+                }
+                draw();
+                if (particles.length > 0) {
+                    requestAnimationFrame(loop);
+                } else {
+                    setTimeout(() => {
+                        canvas.remove();
+                    }, 500);
+                }
+            }
+            loop();
+        }
+    </script>
+</body>
+</html>
